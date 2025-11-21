@@ -1,0 +1,10 @@
+services:
+    mqtt-broker:
+        image: eclipse-mosquitto:lastest
+        ports:
+            - "1883:1883"
+        restart: unless-stopped
+        volumes:
+            - ./mqtt/config:/mosquitto/config:rw
+            - ./mqtt/log:/mosquitto/log:rw
+            
