@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="ISO-8859-1">
+    <title>Server example</title>
+    
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+    
+    <link rel="stylesheet" href="styles.css">
+    
+    <script src="script.js"></script>
+</head>
+
+<body>
+    <h1>SERVER EXAMPLE</h1>
+    <br>
+    
+    <label>New value</label>
+    <input type="number" id="newValue"><br>
+    
+    <button onclick="insertData()">Send</button>
+    
+    <br><br>
+    
+    <table class="table">
+        <thead>
+            <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Temperature</th>
+            </tr>
+        </thead>
+        <tbody id="dataTable">
+            </tbody>
+    </table>
+</body>
+
+</html>

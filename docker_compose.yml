@@ -1,10 +1,27 @@
+name: pl2
+
 services:
-    mqtt-broker:
-        image: eclipse-mosquitto:latest
+    tomcat:
+        image: tomcat:latest
         ports:
-            - "1883:1883"
+            - "8080:8080"
         restart: unless-stopped
         volumes:
-            - ./mqtt/config:/mosquitto/config:rw
-            - ./mqtt/log:/mosquitto/log:rw
-            
+            - ./http:/usr/local/tomcat/webapps
+    postgres:
+    mosquitto:
+
+
+
+
+
+#services:
+#    mqtt-broker:
+#        image: eclipse-mosquitto:latest
+#        ports:
+#            - "1883:1883"
+#        restart: unless-stopped
+#        volumes:
+#            - ./mqtt/config:/mosquitto/config:rw
+#            - ./mqtt/log:/mosquitto/log:rw
+#
