@@ -49,11 +49,13 @@ public class MQTTSuscriber implements MqttCallback {
         Log.logmqtt.warn("MQTT Connection lost, cause: {}", cause.getMessage());
     }
 
-    @Override
+@Override
     public void messageArrived(String topic, MqttMessage message) {
-        Log.logmqtt.info("{}: {}", topic, message.toString());
-        Topics newTopic = new Topics();
-        newTopic.setValue(message.toString());
+        String payload = message.toString();
+        Log.logmqtt.info("Message received on topic {}: {}", topic, payload);
+        
+        // Llamamos a la lógica para guardar el mensaje en la BBDD
+        logic.Logic.saveMessage(payload);
     }
 
     @Override

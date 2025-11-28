@@ -4,6 +4,10 @@ FROM tomcat:latest
 #RUN mv webapps.dist webapps
 
 #COPY tomcat-users.xml /usr/local/tomcat/conf/tomcat-users.xml
+
+
+COPY postgresql-42.7.3.jar /usr/local/tomcat/lib/postgresql-42.7.3.jar
+COPY context.xml /usr/local/tomcat/conf/context.xml
 COPY server/target/serverUbicua.war /usr/local/tomcat/webapps/
 
 EXPOSE 8080
