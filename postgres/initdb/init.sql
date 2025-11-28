@@ -7,12 +7,13 @@ CREATE TABLE IF NOT EXISTS ubicua.mediciones_base (
     sensor_id VARCHAR(50) NOT NULL,
     sensor_type VARCHAR(50) NOT NULL, -- 'weather', 'traffic_counter', etc.
     street_id VARCHAR(50),
-    timestamp_lectura TIMESTAMP,
+    timestamp_lectura TIMESTAMP NOT NULL,
     latitude DOUBLE PRECISION,
     longitude DOUBLE PRECISION,
     altitude_meters DOUBLE PRECISION,
     district VARCHAR(100),
-    neighborhood VARCHAR(100)
+    neighborhood VARCHAR(100),
+    CONSTRAINT unq_lectura_sensor UNIQUE (sensor_id, timestamp_lectura)
 );
 
 -- 2. TABLA HIJA: Estaciones Meteorológicas
@@ -45,7 +46,7 @@ CREATE TABLE IF NOT EXISTS ubicua.datos_trafico (
         REFERENCES ubicua.mediciones_base (id) ON DELETE CASCADE
 );
 
--- 4. TABLA HIJA: Semáforos [cite: 170-185]
+-- 4. TABLA HIJA: Semáforos
 CREATE TABLE IF NOT EXISTS ubicua.datos_semaforos (
     medicion_id INTEGER PRIMARY KEY,
     current_state VARCHAR(20),      -- 'red', 'green'
@@ -56,6 +57,7 @@ CREATE TABLE IF NOT EXISTS ubicua.datos_semaforos (
     circulation_direction VARCHAR(20),
     pedestrian_waiting BOOLEAN,
     pedestrian_button_pressed BOOLEAN,
+    bus_coming BOOLEAN,
     malfunction_detected BOOLEAN,
     cycle_count INTEGER,
     state_changed BOOLEAN,
@@ -64,7 +66,7 @@ CREATE TABLE IF NOT EXISTS ubicua.datos_semaforos (
         REFERENCES ubicua.mediciones_base (id) ON DELETE CASCADE
 );
 
--- 5. TABLA HIJA: Pantallas de Información [cite: 213-225]
+-- 5. TABLA HIJA: Pantallas de Información
 CREATE TABLE IF NOT EXISTS ubicua.datos_pantallas (
     medicion_id INTEGER PRIMARY KEY,
     display_status VARCHAR(20),

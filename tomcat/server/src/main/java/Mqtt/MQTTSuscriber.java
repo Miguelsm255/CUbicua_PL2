@@ -51,6 +51,12 @@ public class MQTTSuscriber implements MqttCallback {
 
 @Override
     public void messageArrived(String topic, MqttMessage message) {
+        // NUEVO: Filtro para evitar el bucle infinito.
+        // Si el mensaje viene de un topic de actuador ("tomcat_message"), lo ignoramos.
+        if (topic.endsWith("tomcat_message")) {
+            return;
+        }
+
         String payload = message.toString();
         Log.logmqtt.info("Message received on topic {}: {}", topic, payload);
         
