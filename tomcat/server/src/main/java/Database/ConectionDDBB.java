@@ -24,9 +24,9 @@ public class ConectionDDBB
         	Log.log.info("Attempt " + i + " to connect to the database");
         	try
 	          {
-	            Context ctx = new InitialContext();
-	            // Get the connection factory configured in Tomcat
-	            DataSource ds = (DataSource) ctx.lookup("java:/comp/env/jdbc/ubicomp");
+              Context ctx = new InitialContext();
+              // Get the connection factory configured in Tomcat (JNDI name 'jdbc/ubicua')
+              DataSource ds = (DataSource) ctx.lookup("java:/comp/env/jdbc/ubicua");
 	           
 	            // Obtiene una conexion
 	            con = ds.getConnection();
@@ -113,11 +113,11 @@ public class ConectionDDBB
 
     public static PreparedStatement GetDataBD(Connection con)
     {
-    	return getStatement(con,"SELECT * FROM UBICOMP.MEASUREMENT");  	
+    	return getStatement(con,"SELECT * FROM UBICUA.CALLES");  	
     }
     
     public static PreparedStatement SetDataBD(Connection con)
     {
-    	return getStatement(con,"INSERT INTO UBICOMP.MEASUREMENT VALUES (?,?)");  	
+    	return getStatement(con,"INSERT INTO UBICUA.CALLES VALUES (?,?)");  	
     }
 }
