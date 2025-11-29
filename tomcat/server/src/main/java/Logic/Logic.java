@@ -4,6 +4,7 @@ import Database.ConectionDDBB;
 import Models.SensorMessage;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonSyntaxException; // Importante para capturar errores de formato
 import java.sql.*;
 import mqtt.MQTTBroker;      
 import mqtt.MQTTPublisher;   
@@ -15,11 +16,20 @@ public class Logic {
     private static final Logger logger = Log.log; 
 
     public static void saveMessage(String jsonPayload) {
+        // 1. VALIDACIÓN PREVIA (Lo que pedías)
+        // Si el mensaje es nulo o NO empieza por llave {, asumimos que no es un JSON válido
+        // (por ejemplo, es un comando de texto como "bus_coming" o "test").
+        // En este caso, hacemos un return inmediato y NO hacemos nada.
+        if (jsonPayload == null || !jsonPayload.trim().startsWith("{")) {
+            return; 
+        }
+
         ConectionDDBB conector = new ConectionDDBB();
         Connection con = null;
         SensorMessage message = null;
         
         try {
+            // Parseamos el JSON
             Gson gson = new Gson();
             message = gson.fromJson(jsonPayload, SensorMessage.class);
 
@@ -33,7 +43,7 @@ public class Logic {
                 con.commit();
                 logger.info("Transaction committed successfully for sensor: " + message.sensor_id);
                 
-                // --- ACTUADORES ---
+                // Actuadores
                 checkActuators(message);
                 
             } else {
@@ -41,6 +51,10 @@ public class Logic {
                 logger.error("Failed to insert into parent table, rolling back.");
             }
 
+        } catch (JsonSyntaxException je) {
+            // Si empieza por { pero el JSON está mal formado, caemos aquí.
+            // Lo ignoramos o ponemos un warning suave.
+            logger.warn("Received malformed JSON, ignoring: " + je.getMessage());
         } catch (SQLException e) {
             if ("23505".equals(e.getSQLState())) {
                 String sensorId = (message != null) ? message.sensor_id : "Desconocido";
@@ -51,9 +65,7 @@ public class Logic {
                 if (con != null) { try { con.rollback(); } catch (SQLException ex) {} }
             }
         } catch (Exception e) {
-            // AQUÍ es donde estaba cayendo el error de la fecha 'Z'
             logger.error("Error processing message: " + e.getMessage());
-            e.printStackTrace(); // Imprime la traza para ver errores de formato
             if (con != null) {
                 try { con.rollback(); } catch (SQLException ex) { ex.printStackTrace(); }
             }
@@ -72,7 +84,7 @@ public class Logic {
             ps.setString(2, msg.sensor_type);
             ps.setString(3, msg.street_id);
             
-            // CORRECCIÓN 1: Quitamos la 'Z' además de la 'T'
+            // Corrección de fecha (quita T y Z)
             String cleanTime = msg.timestamp.replace("T", " ").replace("Z", "");
             ps.setString(4, cleanTime); 
             
@@ -140,7 +152,6 @@ public class Logic {
                 ps.setInt(12, data.get("cycle_count").getAsInt());
                 ps.setBoolean(13, data.get("state_changed").getAsBoolean());
                 
-                // CORRECCIÓN 2: Quitamos la 'Z'
                 String lastStateTime = data.get("last_state_change").getAsString().replace("T", " ").replace("Z", "");
                 ps.setTimestamp(14, java.sql.Timestamp.valueOf(lastStateTime));
                 break;
@@ -159,7 +170,6 @@ public class Logic {
                 ps.setDouble(9, data.get("temperature_celsius").getAsDouble());
                 ps.setDouble(10, data.get("energy_consumption_watts").getAsDouble());
                 
-                // CORRECCIÓN 3: Quitamos la 'Z'
                 String lastContentTime = data.get("last_content_update").getAsString().replace("T", " ").replace("Z", "");
                 ps.setTimestamp(11, java.sql.Timestamp.valueOf(lastContentTime));
                 break;
