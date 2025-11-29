@@ -6,14 +6,14 @@ CREATE TABLE IF NOT EXISTS ubicua.mediciones_base (
     id SERIAL PRIMARY KEY,
     sensor_id VARCHAR(50) NOT NULL,
     sensor_type VARCHAR(50) NOT NULL, -- 'weather', 'traffic_counter', etc.
-    street_id VARCHAR(50),
+    street_id VARCHAR(50) NOT NULL,
     timestamp_lectura TIMESTAMP NOT NULL,
     latitude DOUBLE PRECISION,
     longitude DOUBLE PRECISION,
     altitude_meters DOUBLE PRECISION,
     district VARCHAR(100),
     neighborhood VARCHAR(100),
-    CONSTRAINT unq_lectura_sensor UNIQUE (sensor_id, timestamp_lectura)
+    CONSTRAINT unq_lectura_sensor UNIQUE (street_id, sensor_id, timestamp_lectura)
 );
 
 -- 2. TABLA HIJA: Estaciones Meteorológicas
@@ -82,3 +82,4 @@ CREATE TABLE IF NOT EXISTS ubicua.datos_pantallas (
     CONSTRAINT fk_display_base FOREIGN KEY (medicion_id) 
         REFERENCES ubicua.mediciones_base (id) ON DELETE CASCADE
 );
+

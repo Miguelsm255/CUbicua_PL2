@@ -13,7 +13,6 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import logic.Log;
 import logic.Logic;
-import logic.Measurement;
 
 /**
  * Servlet implementation class GetData
@@ -61,30 +60,29 @@ public class GetData extends HttpServlet {
     // }
 
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        Log.log.info("-- Requesting Data from DB --");
-        response.setContentType("application/json;charset=UTF-8"); // Mejor json que html
+        Log.log.info("-- Requesting Data --");
+        response.setContentType("application/json;charset=UTF-8");
         PrintWriter out = response.getWriter();
         
         try {
-            // 1. Leemos la fecha de los parámetros (ej: http://.../GetData?date=2025-09-18)
             String dateParam = request.getParameter("date");
+            String streetParam = request.getParameter("street_id");
+            String sensorParam = request.getParameter("sensor_id");
+            String typeParam = request.getParameter("sensor_type");
+            String modeParam = request.getParameter("mode");
             
-            // Si no envían fecha, usamos una por defecto o la actual
-            if (dateParam == null || dateParam.isEmpty()) {
-                dateParam = "2025-09-18"; // Fecha de los ejemplos del PDF
-            }
+            // Si el modo es "latest", activamos el flag
+            boolean onlyLatest = "latest".equals(modeParam);
 
-            // 2. Llamamos a la lógica
-            java.util.List<Models.SensorMessage> values = Logic.getMeasurementsByDate(dateParam);
+            // Llamada con 5 argumentos
+            java.util.List<Models.SensorMessage> values = Logic.getMeasurements(dateParam, streetParam, sensorParam, typeParam, onlyLatest);
             
-            // 3. Convertimos a JSON y enviamos
             String jsonOutput = new Gson().toJson(values);
-            Log.log.info("Sending " + values.size() + " records.");
             out.println(jsonOutput);
             
         } catch (Exception e) {
-            Log.log.error("Exception in GetData: " + e);
-            out.println("{\"error\": \"Error interno del servidor\"}");
+            Log.log.error("Exception: " + e);
+            out.println("[]");
         } finally {
             out.close();
         }

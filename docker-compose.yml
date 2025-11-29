@@ -6,8 +6,16 @@ services:
       - "1883:1883"
       - "9001:9001"
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_pub -h localhost -i docker_healthcheck -t health/check -m 'test' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
     volumes:
-      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/log:/mosquitto/log:rw
+      - ./mosquitto/data:/mosquitto/data:rw
     networks:
       - ubicua-net
 
@@ -19,11 +27,17 @@ services:
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: ubicua
     volumes:
-      - postgres-data:/var/lib/postgresql
+      - postgres-data:/var/lib/postgresql:rw
       - ./postgres/initdb:/docker-entrypoint-initdb.d:ro
     ports:
       - "5432:5432"
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ubicua"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
     networks:
       - ubicua-net
 
@@ -31,13 +45,25 @@ services:
     build: ./tomcat
     container_name: tomcat
     depends_on:
-      - postgres
-      - mosquitto
+      postgres:
+        condition: service_healthy
+      mosquitto:
+        condition: service_healthy
+    volumes:
+      - ./tomcat/server/target/serverUbicua.war:/usr/local/tomcat/webapps/serverUbicua.war:ro
+      - ./tomcat/dependencies/context.xml:/usr/local/tomcat/conf/context.xml:ro
     ports:
       - "8080:8080"
     environment:
       - TZ=Europe/Madrid
     restart: unless-stopped
+    healthcheck:
+      # Pide la página principal. Si falla (error 404 o conexión rechazada), da error.
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/serverUbicua/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s # Damos tiempo extra al principio para que despliegue el WAR
     networks:
       - ubicua-net
 

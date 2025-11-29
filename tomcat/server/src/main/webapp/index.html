@@ -1,38 +1,85 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="es">
 <head>
-    <meta charset="ISO-8859-1">
-    <title>Server example</title>
-    
+    <meta charset="UTF-8">
+    <title>Panel Smart City</title>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
-    
     <link rel="stylesheet" href="styles.css">
-    
     <script src="script.js"></script>
 </head>
 
 <body>
-    <h1>SERVER EXAMPLE</h1>
-    <br>
-    
-    <label>New value</label>
-    <input type="number" id="newValue"><br>
-    
-    <button onclick="insertData()">Send</button>
-    
-    <br><br>
-    
-    <table class="table">
-        <thead>
-            <tr>
-                <th scope="col">Date</th>
-                <th scope="col">Temperature</th>
-            </tr>
-        </thead>
-        <tbody id="dataTable">
-            </tbody>
-    </table>
-</body>
+    <div class="main-container"> <h1 style="text-align: center;">🌆 Monitorización Ubicua</h1>
+        
+        <div class="tabs-container">
+            <button id="tabHistory" class="tab-button active" onclick="switchMode('history')">📜 Histórico</button>
+            <button id="tabLatest" class="tab-button" onclick="switchMode('latest')">🕘 Tiempo Real</button>
+        </div>
 
+        <fieldset style="border-radius: 0 12px 12px 12px; margin-top: 0; border-top: none;">
+            
+            <div style="background-color: #f8f9fa; padding: 15px; border-radius: 15px; border: 1px solid #e9ecef;">
+                
+                <label>Fecha:</label>
+                <input type="date" id="filterDate">
+
+                <span id="latestLabel">Más reciente</span>
+                
+                <label>Tipo:</label>
+                <select id="filterType">
+                    <option value="">-- Todos --</option>
+                    <option value="traffic_light">Semáforos</option>
+                    <option value="traffic_counter">Tráfico</option>
+                    <option value="weather">Meteorología</option>
+                    <option value="information_display">Pantallas</option>
+                </select>
+
+                <label>Calle ID:</label>
+                <input type="text" id="filterStreet" placeholder="Ej: ST_001" size="10">
+
+                <label>Sensor ID:</label>
+                <input type="text" id="filterSensor" placeholder="Ej: TL_01" size="10">
+                
+                <hr style="border: 0; border-top: 1px solid #eee; margin: 15px 0;">
+                
+                <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px;">
+                    
+                    <button id="btnManualUpdate" onclick="searchData()" style="background-color: #4CAF50; color: white;">
+                        🔄 Actualizar Tabla
+                    </button>
+
+                    <div class="switch-container">
+                        <label class="switch">
+                            <input type="checkbox" id="autoRefreshToggle" onchange="toggleAutoRefresh()">
+                            <span class="slider"></span>
+                        </label>
+                        <span style="font-weight: bold; font-size: 0.9em; color: #555;">Auto-refresco</span>
+                    </div>
+
+                    <div style="flex-grow: 1;"></div>
+
+                    <button onclick="goToUrl()" style="background-color: #3498db; color: white;">
+                        🔗 Ver JSON
+                    </button>
+                </div>
+            </div>
+            
+            <br>
+            
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Hora</th>
+                        <th>Sensor ID</th>
+                        <th>Tipo</th>
+                        <th>Calle</th>
+                        <th>Detalles (Data)</th>
+                    </tr>
+                </thead>
+                <tbody id="dataTable">
+                    </tbody>
+            </table>
+        </fieldset>
+    </div>
+</body>
 </html>

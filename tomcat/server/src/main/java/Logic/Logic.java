@@ -185,24 +185,81 @@ public class Logic {
         }
     }
 
-    public static java.util.List<SensorMessage> getMeasurementsByDate(String dateStr) {
+// Método actualizado con soporte para "Último Estado" y ordenación
+    public static java.util.List<SensorMessage> getMeasurements(String dateStr, String streetId, String sensorId, String sensorType, boolean onlyLatest) {
         java.util.List<SensorMessage> lista = new java.util.ArrayList<>();
         ConectionDDBB conector = new ConectionDDBB();
         Connection con = conector.obtainConnection(true);
 
-        String sql = "SELECT * FROM ubicua.mediciones_base b " +
-                     "LEFT JOIN ubicua.datos_meteorologicos m ON b.id = m.medicion_id " +
-                     "LEFT JOIN ubicua.datos_trafico t ON b.id = t.medicion_id " +
-                     "LEFT JOIN ubicua.datos_semaforos s ON b.id = s.medicion_id " +
-                     "LEFT JOIN ubicua.datos_pantallas p ON b.id = p.medicion_id " +
-                     "WHERE DATE(b.timestamp_lectura) = ?::date";
+        StringBuilder sql = new StringBuilder("SELECT ");
+        
+        // TRUCO POSTGRES: 'DISTINCT ON' nos permite coger solo la primera fila de un grupo.
+        // Al ordenar por fecha DESC, cogemos siempre la última lectura de cada sensor.
+        if (onlyLatest) {
+            sql.append("DISTINCT ON (b.sensor_id) ");
+        }
+        
+        sql.append("* FROM ubicua.mediciones_base b " +
+                   "LEFT JOIN ubicua.datos_meteorologicos m ON b.id = m.medicion_id " +
+                   "LEFT JOIN ubicua.datos_trafico t ON b.id = t.medicion_id " +
+                   "LEFT JOIN ubicua.datos_semaforos s ON b.id = s.medicion_id " +
+                   "LEFT JOIN ubicua.datos_pantallas p ON b.id = p.medicion_id " +
+                   "WHERE 1=1 "); // Truco '1=1' para facilitar añadir ANDs dinámicos
 
-        try (PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, dateStr); 
+        // --- LÓGICA DE FILTROS ---
+        
+        // 1. FILTRO DE FECHA: 
+        // Solo se aplica si estamos en modo Histórico (!onlyLatest) Y si hay fecha escrita.
+        boolean applyDateFilter = !onlyLatest && (dateStr != null && !dateStr.isEmpty());
+        
+        if (applyDateFilter) {
+            sql.append(" AND DATE(b.timestamp_lectura) = ?::date");
+        }
+
+        // 2. Resto de filtros (Calle, Sensor, Tipo)
+        if (streetId != null && !streetId.isEmpty()) {
+            sql.append(" AND b.street_id = ?");
+        }
+        if (sensorId != null && !sensorId.isEmpty()) {
+            sql.append(" AND b.sensor_id = ?");
+        }
+        if (sensorType != null && !sensorType.isEmpty()) {
+            sql.append(" AND b.sensor_type = ?");
+        }
+
+        // --- ORDENACIÓN ---
+        // Regla de Postgres: Si usas DISTINCT ON, el primer campo del ORDER BY debe coincidir
+        if (onlyLatest) {
+            sql.append(" ORDER BY b.sensor_id, b.timestamp_lectura DESC");
+        } else {
+            // Histórico normal: Lo más nuevo arriba
+            sql.append(" ORDER BY b.timestamp_lectura DESC");
+        }
+
+        try (PreparedStatement ps = con.prepareStatement(sql.toString())) {
+            
+            // Asignación dinámica de parámetros (depende de qué filtros estén activos)
+            int index = 1;
+            
+            if (applyDateFilter) {
+                ps.setString(index++, dateStr);
+            }
+            if (streetId != null && !streetId.isEmpty()) {
+                ps.setString(index++, streetId);
+            }
+            if (sensorId != null && !sensorId.isEmpty()) {
+                ps.setString(index++, sensorId);
+            }
+            if (sensorType != null && !sensorType.isEmpty()) {
+                ps.setString(index++, sensorType);
+            }
+
             ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
                 SensorMessage msg = new SensorMessage();
+                
+                // 1. Datos Comunes (Tabla Padre)
                 msg.sensor_id = rs.getString("sensor_id");
                 msg.sensor_type = rs.getString("sensor_type");
                 msg.street_id = rs.getString("street_id");
@@ -215,6 +272,7 @@ public class Logic {
                 msg.location.district = rs.getString("district");
                 msg.location.neighborhood = rs.getString("neighborhood");
                 
+                // 2. Datos Específicos (Tablas Hijas)
                 JsonObject dataJson = new JsonObject();
                 
                 switch (msg.sensor_type) {
@@ -282,7 +340,7 @@ public class Logic {
         }
         return lista;
     }
-    
+
     // --- LÓGICA DE ACTUADORES ---
     private static void checkActuators(SensorMessage msg) {
         try {
