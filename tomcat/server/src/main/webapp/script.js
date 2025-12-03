@@ -62,10 +62,6 @@ function toggleAutoRefresh() {
     }
 }
 
-// ---------------------------------------------------------
-// --- A PARTIR DE AQUÍ ESTÁ TU CÓDIGO ORIGINAL INTACTO ---
-// ---------------------------------------------------------
-
 // Función para cambiar de pestaña (Histórico vs Último Estado)
 function switchMode(mode) {
     currentMode = mode;
@@ -74,104 +70,105 @@ function switchMode(mode) {
 }
 
 // Función para actualizar la UI según el modo
-// Función para actualizar la UI según el modo
 function updateInterface() {
     // 1. Estilos de los botones de pestañas
     $('.tab-button').removeClass('active');
-
-    if (currentMode === 'latest') {
+    
+    if(currentMode === 'latest') {
         // MODO TIEMPO REAL
         $('#tabLatest').addClass('active');
-
-        // Ocultamos el calendario
         $('#filterDate').hide();
-        // Mostramos la etiqueta bonita
         $('#latestLabel').show();
-
+        
+        // MOSTRAR la columna de acciones
+        $('#thActions').show();
+        
     } else {
         // MODO HISTÓRICO
         $('#tabHistory').addClass('active');
-
-        // Mostramos el calendario
         $('#filterDate').show();
-        // Ocultamos la etiqueta
         $('#latestLabel').hide();
+        
+        // OCULTAR la columna de acciones
+        $('#thActions').hide();
     }
 }
 
 function searchData() {
-    // 1. Recoger valores de los filtros
     var date = $('#filterDate').val();
     var type = $('#filterType').val();
-    var street = $('#filterStreet').val().trim(); // Quitamos espacios extra
+    var street = $('#filterStreet').val().trim();
     var sensor = $('#filterSensor').val().trim();
 
-    // --- VALIDACIÓN: REGLA DE NEGOCIO ---
-    // Si hay Sensor ID, OBLIGATORIAMENTE debe haber Calle ID
+    // Validaciones (Igual que antes)
     if (sensor !== "" && street === "") {
-        // Solo mostramos la alerta si NO estamos en modo automático para no saturar
         if (!$('#autoRefreshToggle').is(':checked')) {
-            alert("⚠️ ATENCIÓN:\n\nPara filtrar por un Sensor concreto, es OBLIGATORIO indicar también la 'Calle ID' donde se encuentra.\n\n(Puede haber sensores con el mismo nombre en calles distintas).");
+             alert("⚠️ ATENCIÓN: Falta la Calle ID.");
         }
-        return; // Detenemos la función
+        return;
     }
-    // ------------------------------------
 
-    // Log solo si no es automático para no ensuciar la consola
     if (!$('#autoRefreshToggle').is(':checked')) {
         console.log("Buscando...", { mode: currentMode, date, type, street, sensor });
     }
 
-    // 2. Petición AJAX al servidor
     $.ajax({
         url: "/serverUbicua/GetData",
         type: 'GET',
-        data: {
+        data: { 
             date: date,
             street_id: street,
             sensor_id: sensor,
             sensor_type: type,
-            mode: currentMode
+            mode: currentMode 
         },
         dataType: 'json',
         success: function (resp) {
             $("#dataTable").empty();
+            
+            // Ajustamos el colspan dependiendo de si hay acciones o no
+            var colCount = (currentMode === 'latest') ? 6 : 5;
 
             if (!resp || resp.length === 0) {
-                // Mensaje discreto si está en auto
-                var msg = $('#autoRefreshToggle').is(':checked') ? "Esperando datos..." : "No se encontraron datos con estos filtros";
-                $("#dataTable").append("<tr><td colspan='5' style='text-align:center; padding:20px; color: #666;'>" + msg + "</td></tr>");
+                var msg = $('#autoRefreshToggle').is(':checked') ? "Esperando datos..." : "No se encontraron datos";
+                $("#dataTable").append("<tr><td colspan='" + colCount + "' style='text-align:center; padding:20px; color: #666;'>" + msg + "</td></tr>");
                 return;
             }
 
-            // 3. Generar filas
             var newRow = "";
             $.each(resp, function (i, item) {
-                // Formateamos los detalles
                 var details = formatDetails(item.sensor_type, item.data);
-
-                // Extraer solo la hora para la tabla (HH:MM:SS)
-                var dateTime = item.timestamp ? item.timestamp : "N/A";
-                if (dateTime.includes('.')) {
-                    dateTime = dateTime.split('.')[0];
-                }
+                
+                var time = item.timestamp ? item.timestamp : "N/A";
+                if(time.includes('.')) time = time.split('.')[0];
 
                 newRow += "<tr>";
-                newRow += "<td>" + dateTime + "</td>";
+                newRow += "<td>" + time + "</td>";
                 newRow += "<td><strong>" + item.sensor_id + "</strong></td>";
                 newRow += "<td>" + translateType(item.sensor_type) + "</td>";
                 newRow += "<td>" + (item.street_id || "-") + "</td>";
                 newRow += "<td style='font-size: 0.95em;'>" + details + "</td>";
+                
+                // --- CONDICIONAL: SOLO AÑADIR CELDA SI ESTAMOS EN TIEMPO REAL ---
+                if (currentMode === 'latest') {
+                    var actionCell = "";
+                    if (item.sensor_type === 'traffic_light') {
+                        actionCell = `<button class="btn-action" onclick="activarSemaforo('${item.sensor_id}', '${item.street_id}')">🔴 Activar</button>`;
+                    } else {
+                        actionCell = "<span style='color:#ccc'>-</span>";
+                    }
+                    newRow += "<td style='text-align:center;'>" + actionCell + "</td>";
+                }
+                // ----------------------------------------------------------------
+
                 newRow += "</tr>";
             });
             $("#dataTable").append(newRow);
         },
-        error: function (xhr, status, error) {
-            // Evitamos borrar la tabla en modo auto si falla una petición puntual (parpadeo)
+        error: function(xhr, status, error) {
             if (!$('#autoRefreshToggle').is(':checked')) {
-                console.error("Error cargando datos:", error);
                 $("#dataTable").empty();
-                $("#dataTable").append("<tr><td colspan='5' style='color:red; text-align:center'>Error de conexión con el servidor</td></tr>");
+                $("#dataTable").append("<tr><td colspan='6' style='color:red; text-align:center'>Error de conexión</td></tr>");
             }
         }
     });
@@ -271,4 +268,33 @@ function formatDetails(type, data) {
     }
 
     return html;
+}
+
+// Función para activar el semáforo manualmente
+function activarSemaforo(sensorId, streetId) {
+    if(!confirm("¿Seguro que quieres activar el semáforo " + sensorId + "?")) {
+        return;
+    }
+
+    // Llamada AJAX al nuevo Servlet
+    $.ajax({
+        url: "/serverUbicua/ActivateActuator",
+        type: 'GET',
+        data: { 
+            sensor_id: sensorId,
+            street_id: streetId
+        },
+        dataType: 'json',
+        success: function(resp) {
+            if(resp.status === 'success') {
+                alert("✅ Éxito: " + resp.message);
+            } else {
+                alert("❌ Error: " + resp.message);
+            }
+        },
+        error: function(xhr) {
+            alert("❌ Error de conexión al intentar activar el actuador.");
+            console.error(xhr);
+        }
+    });
 }

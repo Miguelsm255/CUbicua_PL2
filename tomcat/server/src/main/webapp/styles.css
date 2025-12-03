@@ -2,40 +2,41 @@
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     /* Degradado sutil de azul grisáceo a blanco */
-    background: linear-gradient(135deg, #a19eea 0%, #ffffff 100%); 
+    background: linear-gradient(135deg, #a19eea 0%, #ffffff 100%);
     color: #333;
     margin: 0;
     padding: 20px;
-    min-height: 100vh; /* Asegura que el fondo cubra toda la pantalla */
+    min-height: 100vh;
+    /* Asegura que el fondo cubra toda la pantalla */
 }
 
 h1 {
     color: #2c3e50;
-    text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
 }
 
 /* --- CONTENEDORES Y FIELDSETS --- */
 .main-container {
     width: 90%;
     margin: 0 auto;
-    background-color: #ffffff; /* Blanco puro para máximo contraste */
+    background-color: #ffffff;
+    /* Blanco puro para máximo contraste */
     padding: 20px;
-    border-radius: 20px; /* Más redondito */
+    border-radius: 20px;
+    /* Más redondito */
     /* Sombra más difusa y elegante para efecto de elevación */
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); 
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
 }
 
 fieldset {
-    border: 1px solid #e1e8ed; /* Borde más suave */
+    border: 1px solid #e1e8ed;
     padding: 20px;
-    border-radius: 15px; /* Redondito */
-    /* Fondo azul muy muy pálido para diferenciarlo del contenedor blanco */
-    background-color: #f4f8fb; 
+    border-radius: 15px;
+    background-color: #f4f8fb;
     margin-bottom: 20px;
     transition: all 0.3s ease;
 }
 
-/* Un pequeño detalle extra para el título del fieldset */
 legend {
     font-size: 1.1em;
     color: #2c3e50;
@@ -44,20 +45,23 @@ legend {
     background-color: #fff;
     border-radius: 20px;
     border: 1px solid #e1e8ed;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
 }
 
 /* --- INPUTS Y SELECTS --- */
-input[type="text"], input[type="date"], select {
+input[type="text"],
+input[type="date"],
+select {
     padding: 10px;
     margin: 5px;
     border: 1px solid #ccc;
-    border-radius: 20px; /* Redonditos */
+    border-radius: 20px;
     outline: none;
     transition: border 0.3s;
 }
 
-input:focus, select:focus {
+input:focus,
+select:focus {
     border-color: #3498db;
     box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
 }
@@ -66,25 +70,29 @@ input:focus, select:focus {
 button {
     padding: 10px 20px;
     border: none;
-    border-radius: 25px; /* Botones cápsula */
+    border-radius: 25px;
+    /* Botones cápsula */
     cursor: pointer;
     font-weight: bold;
     transition: transform 0.1s, opacity 0.2s;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
 }
 
 #btnManualUpdate {
-    min-width: 220px;    /* Ancho suficiente para el texto más largo */
-    text-align: center;  /* El texto queda centrado si sobra espacio */
-    white-space: nowrap; /* Evita que el texto se rompa en dos líneas */
-    display: inline-block; /* Asegura que respete el ancho */
+    min-width: 220px;
+    /* Ancho suficiente para el texto más largo */
+    text-align: center;
+    /* El texto queda centrado si sobra espacio */
+    white-space: nowrap;
+    /* Evita que el texto se rompa en dos líneas */
+    display: inline-block;
+    /* Asegura que respete el ancho */
 }
 
 button:active {
     transform: scale(0.98);
 }
 
-/* Botón deshabilitado (Gris) */
 button:disabled {
     background-color: #bdc3c7 !important;
     cursor: not-allowed;
@@ -94,20 +102,23 @@ button:disabled {
 
 /* --- TABLA --- */
 table {
-    border-collapse: separate; /* Necesario para bordes redondos en tabla */
+    border-collapse: separate;
+    /* Necesario para bordes redondos en tabla */
     border-spacing: 0;
     width: 100%;
     border-radius: 10px;
-    overflow: hidden; /* Recorta las esquinas */
-    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    overflow: hidden;
+    /* Recorta las esquinas */
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
 }
 
 th {
-    background-color: #34495e; /* Un azul noche profesional */
+    background-color: #34495e;
     color: white;
     padding: 15px;
     text-align: left;
-    text-transform: uppercase; /* Letras en mayúscula quedan mejor en cabeceras */
+    text-transform: uppercase;
+    /* Letras en mayúscula quedan mejor en cabeceras */
     font-size: 0.9em;
     letter-spacing: 1px;
 }
@@ -130,7 +141,8 @@ tr:hover td {
 .tabs-container {
     display: flex;
     gap: 5px;
-    margin-bottom: -1px; /* Para solapar con el borde */
+    margin-bottom: -1px;
+    /* Para solapar con el borde */
     padding-left: 10px;
 }
 
@@ -139,11 +151,13 @@ tr:hover td {
     border: 1px solid #ddd;
     background-color: #ecf0f1;
     cursor: pointer;
-    border-radius: 10px 10px 0 0; /* Solo redondos arriba */
+    border-radius: 10px 10px 0 0;
+    /* Solo redondos arriba */
     font-weight: 600;
     color: #7f8c8d;
     transition: all 0.3s;
-    box-shadow: none; /* Quitamos sombra global de botones */
+    box-shadow: none;
+    /* Quitamos sombra global de botones */
 }
 
 .tab-button:hover {
@@ -153,8 +167,10 @@ tr:hover td {
 
 .tab-button.active {
     background-color: white;
-    border-bottom: 1px solid white; /* Borra la línea para fusionar */
-    border-top: 4px solid #3498db; /* Acento azul */
+    border-bottom: 1px solid white;
+    /* Borra la línea para fusionar */
+    border-top: 4px solid #3498db;
+    /* Acento azul */
     color: #2c3e50;
     z-index: 10;
 }
@@ -170,67 +186,66 @@ tr:hover td {
 }
 
 .switch {
-  position: relative;
-  display: inline-block;
-  width: 50px;
-  height: 24px;
-  margin-right: 10px;
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 24px;
+    margin-right: 10px;
 }
 
-.switch input { 
-  opacity: 0;
-  width: 0;
-  height: 0;
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
 }
 
 .slider {
-  position: absolute;
-  cursor: pointer;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: #ccc;
-  transition: .4s;
-  border-radius: 34px;
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: .4s;
+    border-radius: 34px;
 }
 
 .slider:before {
-  position: absolute;
-  content: "";
-  height: 16px;
-  width: 16px;
-  left: 4px;
-  bottom: 4px;
-  background-color: white;
-  transition: .4s;
-  border-radius: 50%;
+    position: absolute;
+    content: "";
+    height: 16px;
+    width: 16px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
 }
 
-input:checked + .slider {
-  background-color: #e74c3c; /* Rojo para indicar "GRABANDO/VIVO" */
+input:checked+.slider {
+    background-color: #e74c3c;
 }
 
-input:checked + .slider:before {
-  transform: translateX(26px);
+input:checked+.slider:before {
+    transform: translateX(26px);
 }
 
-#filterDate, #latestLabel {
-    width: 170px;           /* Ancho fijo idéntico */
-    height: 42px;           /* Altura fija idéntica */
-    box-sizing: border-box; /* Asegura que el borde no sume al ancho */
-    display: inline-flex;   /* Para centrar contenido verticalmente */
-    align-items: center;    /* Centrado vertical */
-    justify-content: center;/* Centrado horizontal (para el texto) */
-    vertical-align: middle; /* Alineación con el texto "Fecha:" */
+#filterDate,
+#latestLabel {
+    width: 170px;
+    height: 42px;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
     margin: 5px;
-    
-    /* Estilos visuales compartidos (Fondo y Borde iguales) */
-    background-color: #ffffff; 
+
+    background-color: #ffffff;
     border: 1px solid #ccc;
     border-radius: 20px;
-    
-    /* Tipografía */
+
     font-family: inherit;
     font-size: 0.9rem;
 }
@@ -241,4 +256,28 @@ input:checked + .slider:before {
 #filterDate {
     padding: 0 10px;
     color: #333;
+}
+
+/* Botón pequeño dentro de la tabla */
+.btn-action {
+    padding: 5px 12px;
+    /* Más pequeño que los botones normales */
+    font-size: 0.85em;
+    /* Letra más pequeña */
+    background-color: #34495e;
+    /* Azul para acción */
+    color: white;
+    border-radius: 15px;
+    box-shadow: none;
+    /* Sin sombra para no recargar la tabla */
+    border: 1px solid #34495e;
+}
+
+.btn-action:hover {
+    background-color: #34495e;
+    transform: scale(1.05);
+}
+
+.btn-action:active {
+    transform: scale(0.95);
 }
