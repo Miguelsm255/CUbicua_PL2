@@ -2,7 +2,9 @@ package Models;
 
 import com.google.gson.JsonObject;
 
-// Esta clase representa el JSON completo que llega por MQTT
+/**
+ * Clase que representa el mensaje JSON completo que llega por MQTT
+ */
 public class SensorMessage {
     // Cabecera común 
     public String sensor_id;
@@ -15,6 +17,9 @@ public class SensorMessage {
     // y procesarla según el tipo de sensor más tarde.
     public JsonObject data; 
 
+    /**
+     * Clase interna para representar la ubicación
+     */
     public static class Location {
         public double latitude;
         public double longitude;

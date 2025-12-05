@@ -4,19 +4,27 @@ import Database.ConectionDDBB;
 import Models.SensorMessage;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonSyntaxException; // Importante para capturar errores de formato
+import com.google.gson.JsonSyntaxException;
 import java.sql.*;
 import mqtt.MQTTBroker;      
 import mqtt.MQTTPublisher;   
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+/**
+ * Clase encargada de la lógica de negocio de la aplicación
+ */
 public class Logic {
     
     private static final Logger logger = Log.log; 
 
+    /**
+     * Guarda un mensaje recibido en la base de datos
+     * @param jsonPayload
+     * Mensaje en formato JSON
+     */
     public static void saveMessage(String jsonPayload) {
-        // 1. VALIDACIÓN PREVIA (Lo que pedías)
+        // 1. VALIDACIÓN PREVIA DEL JSON
         // Si el mensaje es nulo o NO empieza por llave {, asumimos que no es un JSON válido
         // (por ejemplo, es un comando de texto como "bus_coming" o "test").
         // En este caso, hacemos un return inmediato y NO hacemos nada.
@@ -52,8 +60,8 @@ public class Logic {
             }
 
         } catch (JsonSyntaxException je) {
-            // Si empieza por { pero el JSON está mal formado, caemos aquí.
-            // Lo ignoramos o ponemos un warning suave.
+            // Si empieza por { pero el JSON está mal formado
+            // ponemos un warning.
             logger.warn("Received malformed JSON, ignoring: " + je.getMessage());
         } catch (SQLException e) {
             if ("23505".equals(e.getSQLState())) {
@@ -74,6 +82,17 @@ public class Logic {
         }
     }
 
+    /**
+     * Inserta los datos comunes en la tabla padre
+     * @param con
+     * Conexión con la base de datos
+     * @param msg
+     * Mensaje del sensor
+     * @return
+     * Identificador generado
+     * @throws SQLException
+     * Si ocurre un error SQL
+     */
     private static int insertParentTable(Connection con, SensorMessage msg) throws SQLException {
         String sql = "INSERT INTO ubicua.mediciones_base " +
                      "(sensor_id, sensor_type, street_id, timestamp_lectura, latitude, longitude, altitude_meters, district, neighborhood) " +
@@ -102,6 +121,19 @@ public class Logic {
         return -1;
     }
 
+    /**
+     * Inserta los datos específicos en la tabla hija correspondiente
+     * @param con
+     * Conexión con la base de datos
+     * @param id
+     * Identificador de la medición
+     * @param type
+     * Tipo de sensor
+     * @param data
+     * Datos específicos del sensor
+     * @throws SQLException
+     * Si ocurre un error SQL
+     */
     private static void insertChildTable(Connection con, int id, String type, JsonObject data) throws SQLException {
         String sql = "";
         PreparedStatement ps = null;
@@ -185,7 +217,21 @@ public class Logic {
         }
     }
 
-// Método actualizado con soporte para "Último Estado" y ordenación
+    /**
+     * Obtiene las mediciones de la base de datos aplicando filtros
+     * @param dateStr
+     * Fecha de la medición
+     * @param streetId
+     * Identificador de la calle
+     * @param sensorId
+     * Identificador del sensor
+     * @param sensorType
+     * Tipo de sensor
+     * @param onlyLatest
+     * Si solo se debe obtener la última medición
+     * @return
+     * Lista de mensajes de sensores
+     */
     public static java.util.List<SensorMessage> getMeasurements(String dateStr, String streetId, String sensorId, String sensorType, boolean onlyLatest) {
         java.util.List<SensorMessage> lista = new java.util.ArrayList<>();
         ConectionDDBB conector = new ConectionDDBB();
@@ -193,8 +239,6 @@ public class Logic {
 
         StringBuilder sql = new StringBuilder("SELECT ");
         
-        // TRUCO POSTGRES: 'DISTINCT ON' nos permite coger solo la primera fila de un grupo.
-        // Al ordenar por fecha DESC, cogemos siempre la última lectura de cada sensor.
         if (onlyLatest) {
             sql.append("DISTINCT ON (b.sensor_id) ");
         }
@@ -204,7 +248,8 @@ public class Logic {
                    "LEFT JOIN ubicua.datos_trafico t ON b.id = t.medicion_id " +
                    "LEFT JOIN ubicua.datos_semaforos s ON b.id = s.medicion_id " +
                    "LEFT JOIN ubicua.datos_pantallas p ON b.id = p.medicion_id " +
-                   "WHERE 1=1 "); // Truco '1=1' para facilitar añadir ANDs dinámicos
+                   "WHERE 1=1 ");
+
 
         // --- LÓGICA DE FILTROS ---
         
@@ -228,7 +273,6 @@ public class Logic {
         }
 
         // --- ORDENACIÓN ---
-        // Regla de Postgres: Si usas DISTINCT ON, el primer campo del ORDER BY debe coincidir
         if (onlyLatest) {
             sql.append(" ORDER BY b.sensor_id, b.timestamp_lectura DESC");
         } else {
@@ -342,6 +386,13 @@ public class Logic {
     }
 
     // --- LÓGICA DE ACTUADORES ---
+    /**
+     * ES: Comprueba si es necesario activar algún actuador
+     * EN: Checks if any actuator needs to be activated
+     * @param msg
+     * ES: Mensaje del sensor
+     * EN: Sensor message
+     */
     private static void checkActuators(SensorMessage msg) {
         try {
             if ("traffic_light".equals(msg.sensor_type)) {

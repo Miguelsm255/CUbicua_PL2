@@ -15,7 +15,7 @@ import logic.Log;
 import logic.Logic;
 
 /**
- * Servlet implementation class GetData
+ * Servlet encargado de obtener datos de la base de datos
  */
 @WebServlet("/GetData")
 public class GetData extends HttpServlet {
@@ -59,6 +59,17 @@ public class GetData extends HttpServlet {
     //     }
     // }
 
+    /**
+     * Maneja las peticiones GET para obtener datos
+     * @param request
+     * Petición HTTP
+     * @param response
+     * Respuesta HTTP
+     * @throws ServletException
+     * Si ocurre un error en el servlet
+     * @throws IOException
+     * Si ocurre un error de entrada/salida
+     */
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         Log.log.info("-- Requesting Data --");
         response.setContentType("application/json;charset=UTF-8");
@@ -89,7 +100,15 @@ public class GetData extends HttpServlet {
     }
 
     /**
-     * @see HttpServlet#doPost(HttpServletRequest request, HttpServletResponse response)
+     * Maneja las peticiones POST redirigiéndolas a doGet
+     * @param request
+     * Petición HTTP
+     * @param response
+     * Respuesta HTTP
+     * @throws ServletException
+     * Si ocurre un error en el servlet
+     * @throws IOException
+     * Si ocurre un error de entrada/salida
      */
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         doGet(request, response);

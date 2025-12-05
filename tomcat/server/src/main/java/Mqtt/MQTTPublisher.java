@@ -7,13 +7,19 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
 
+/**
+ * Clase encargada de publicar mensajes en el broker MQTT
+ */
 public class MQTTPublisher {
 
     /**
-     *
+     * Publica un mensaje en un tópico
      * @param broker
+     * Configuración del broker
      * @param topic
+     * Tópico donde publicar
      * @param content
+     * Contenido del mensaje
      */
     public static void publish(MQTTBroker broker, String topic, String content) {
         MemoryPersistence persistence = new MemoryPersistence();

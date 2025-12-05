@@ -6,6 +6,9 @@ import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
 import Database.Topics;
 import logic.Log;
 
+/**
+ * Clase encargada de suscribirse a tópicos y recibir mensajes MQTT
+ */
 public class MQTTSuscriber implements MqttCallback {
 
     private MqttClient client;
@@ -14,6 +17,11 @@ public class MQTTSuscriber implements MqttCallback {
     private String username;
     private String password;
 
+    /**
+     * Constructor de la clase
+     * @param broker
+     * Configuración del broker
+     */
     public MQTTSuscriber(MQTTBroker broker) {
         this.brokerUrl = broker.getBroker();
         this.clientId = broker.getClientId();
@@ -21,6 +29,11 @@ public class MQTTSuscriber implements MqttCallback {
         this.password = broker.getPassword();
     }
 
+    /**
+     * Se suscribe a un tópico
+     * @param topic
+     * Tópico al que suscribirse
+     */
     public void subscribeTopic(String topic) {
         try {
             MemoryPersistence persistence = new MemoryPersistence();
@@ -45,13 +58,24 @@ public class MQTTSuscriber implements MqttCallback {
     }
 
     @Override
+    /**
+     * Método llamado cuando se pierde la conexión
+     * @param cause
+     * Causa de la pérdida de conexión
+     */
     public void connectionLost(Throwable cause) {
         Log.logmqtt.warn("MQTT Connection lost, cause: {}", cause.getMessage());
     }
 
-@Override
+    @Override
+    /**
+     * Método llamado cuando llega un mensaje
+     * @param topic
+     * Tópico del mensaje
+     * @param message
+     * Mensaje recibido
+     */
     public void messageArrived(String topic, MqttMessage message) {
-        // NUEVO: Filtro para evitar el bucle infinito.
         // Si el mensaje viene de un topic de actuador ("tomcat_message"), lo ignoramos.
         if (topic.endsWith("tomcat_message")) {
             return;
@@ -65,6 +89,13 @@ public class MQTTSuscriber implements MqttCallback {
     }
 
     @Override
+    /**
+     * ES: Método llamado cuando se completa la entrega de un mensaje
+     * EN: Method called when message delivery is complete
+     * @param token
+     * ES: Token de entrega
+     * EN: Delivery token
+     */
     public void deliveryComplete(IMqttDeliveryToken token) {
     }
 }
