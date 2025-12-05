@@ -35,6 +35,6 @@ public class Projectinitializer implements ServletContextListener {
         MQTTBroker broker = new MQTTBroker();
         suscriber = new MQTTSuscriber(broker);
         suscriber.subscribeTopic("#");
-        MQTTPublisher.publish(broker, "test", "Hello from Tomcat :)");
+        MQTTPublisher.publish(broker, "tomcat/test", "Hello from Tomcat :)");
     }
 }
