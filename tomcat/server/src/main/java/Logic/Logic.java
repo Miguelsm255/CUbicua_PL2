@@ -82,6 +82,64 @@ public class Logic {
         }
     }
 
+    // --- Obtener lista de calles únicas ---
+    public static java.util.List<String> getStreets() {
+        java.util.List<String> streets = new java.util.ArrayList<>();
+        ConectionDDBB conector = new ConectionDDBB();
+        Connection con = conector.obtainConnection(true);
+
+        // Seleccionamos los IDs de calle distintos que tengan mediciones
+        String sql = "SELECT DISTINCT street_id FROM ubicua.mediciones_base ORDER BY street_id ASC";
+
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                // Añadimos cada calle a la lista
+                streets.add(rs.getString("street_id"));
+            }
+        } catch (SQLException e) {
+            logger.error("Error getting streets: " + e);
+        } finally {
+            conector.closeConnection(con);
+        }
+        return streets;
+    }
+
+    // Clase auxiliar interna para devolver ID y TIPO
+    public static class SensorSummary {
+        public String sensor_id;
+        public String sensor_type;
+        public SensorSummary(String id, String type) {
+            this.sensor_id = id;
+            this.sensor_type = type;
+        }
+    }
+
+    // --- Obtener sensores por calle ---
+    public static java.util.List<SensorSummary> getSensorsByStreet(String streetId) {
+        java.util.List<SensorSummary> sensors = new java.util.ArrayList<>();
+        ConectionDDBB conector = new ConectionDDBB();
+        Connection con = conector.obtainConnection(true);
+
+        String sql = "SELECT DISTINCT sensor_id, sensor_type FROM ubicua.mediciones_base WHERE street_id = ? ORDER BY sensor_id ASC";
+
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, streetId);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                sensors.add(new SensorSummary(
+                    rs.getString("sensor_id"),
+                    rs.getString("sensor_type")
+                ));
+            }
+        } catch (SQLException e) {
+            logger.error("Error getting sensors for street " + streetId + ": " + e);
+        } finally {
+            conector.closeConnection(con);
+        }
+        return sensors;
+    }
+
     /**
      * Inserta los datos comunes en la tabla padre
      * @param con
